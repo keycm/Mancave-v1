@@ -125,6 +125,56 @@ if ($res_art) {
     
     <link rel="stylesheet" href="style.css">
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        /* === MODIFIED USER DROPDOWN (Click to Toggle) === */
+        .user-dropdown.active .dropdown-content { 
+            display: block; 
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        /* === NOTIFICATION STYLES === */
+        .notification-wrapper { position: relative; margin-left: 20px; display: inline-block; }
+        .notif-btn { background: none; border: none; color: var(--primary); font-size: 1.2rem; cursor: pointer; position: relative; transition: 0.3s; padding: 5px; }
+        .navbar.scrolled .notif-btn { color: var(--primary); } 
+        .notif-btn:hover { color: var(--accent); transform: scale(1.1); }
+        .notif-badge { 
+            position: absolute; top: -2px; right: -2px; 
+            background: var(--brand-red); color: white; 
+            font-size: 0.65rem; font-weight: bold; 
+            padding: 2px 6px; border-radius: 50%; 
+            min-width: 18px; text-align: center;
+            border: 2px solid white;
+        }
+        .notif-dropdown {
+            display: none; position: absolute; right: -10px; top: 160%; 
+            width: 320px; background: white; border-radius: 12px; 
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15); border: 1px solid #eee; 
+            z-index: 1100; overflow: hidden; transform-origin: top right;
+            animation: fadeIn 0.2s ease-out;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        .notif-dropdown.active { display: block; }
+        .notif-header { 
+            padding: 15px; border-bottom: 1px solid #f0f0f0; 
+            display: flex; justify-content: space-between; align-items: center; 
+            font-weight: 800; background: #fafafa; font-size: 0.95rem; color: var(--primary);
+        }
+        .small-btn { border: none; background: none; font-size: 0.8rem; cursor: pointer; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; }
+        .small-btn:hover { color: var(--accent-hover); }
+        .notif-list { max-height: 350px; overflow-y: auto; list-style: none; margin: 0; padding: 0; }
+        .notif-item { 
+            padding: 15px; border-bottom: 1px solid #f9f9f9; 
+            font-size: 0.9rem; transition: 0.2s; cursor: pointer; display: flex; flex-direction: column; gap: 5px;
+        }
+        .notif-item:hover { background: #fdfbf7; }
+        .notif-item.unread { background: #fff8f0; border-left: 4px solid var(--accent); }
+        .notif-msg { color: #444; line-height: 1.4; }
+        .notif-time { font-size: 0.75rem; color: #999; font-weight: 600; }
+        .no-notif { padding: 30px; text-align: center; color: #999; font-style: italic; }
+        
+        /* Nav alignment fix */
+        .nav-actions { display: flex; align-items: center; }
+    </style>
 </head>
 <body>
 
@@ -146,6 +196,7 @@ if ($res_art) {
             </ul>
             <div class="nav-actions">
                 <?php if ($loggedIn): ?>
+                    
                     <div class="user-dropdown">
                         <span class="user-greeting"><i class="far fa-user-circle"></i> <?php echo htmlspecialchars($_SESSION['username']); ?></span>
                         <div class="dropdown-content">
@@ -155,6 +206,23 @@ if ($res_art) {
                             <a href="logout.php"><i class="fas fa-sign-out-alt"></i> Logout</a>
                         </div>
                     </div>
+
+                    <div class="notification-wrapper">
+                        <button class="notif-btn" id="notifBtn">
+                            <i class="fas fa-bell"></i>
+                            <span class="notif-badge" id="notifBadge" style="display:none;">0</span>
+                        </button>
+                        <div class="notif-dropdown" id="notifDropdown">
+                            <div class="notif-header">
+                                <span>Notifications</span>
+                                <button id="markAllRead" class="small-btn">Mark all read</button>
+                            </div>
+                            <ul class="notif-list" id="notifList">
+                                <li class="no-notif">Loading...</li>
+                            </ul>
+                        </div>
+                    </div>
+
                 <?php else: ?>
                     <button id="openSignupBtn" class="btn-nav-outline">Sign Up</button>
                     <button id="openLoginBtn" class="btn-nav">Sign In</button>
@@ -166,10 +234,10 @@ if ($res_art) {
 
     <header id="home" class="hero">
         <div class="hero-slider">
-            <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1531502774286-5e4961124f3b?q=80&w=1920&auto=format&fit=crop');"></div>
-            <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?q=80&w=1920&auto=format&fit=crop');"></div>
-            <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1545989253-02cc26577d8d?q=80&w=1920&auto=format&fit=crop');"></div>
-            <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1518998053901-5348d3969105?q=80&w=1920&auto=format&fit=crop');"></div>
+            <div class="slide" style="img-21.jpg"></div>
+            <div class="slide" style="img-10.jpg"></div>
+            <div class="slide" style="img-17.jpg"></div>
+            <div class="slide" style="img-17.jpg"></div>
         </div>
         
         <div class="hero-overlay"></div>
@@ -190,8 +258,8 @@ if ($res_art) {
             <div class="row align-items-center">
                 <div class="col-6" data-aos="fade-right">
                     <div class="image-stack">
-                        <img src="https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?q=80&w=600&auto=format&fit=crop" class="img-back" alt="Gallery Art">
-                        <img src="https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?q=80&w=600&auto=format&fit=crop" class="img-front" alt="Gallery Interior">
+                        <img src="img-17.jpg" class="img-back" alt="Gallery Art">
+                        <img src="img-21.jpg" class="img-front" alt="Gallery Interior">
                     </div>
                 </div>
                 <div class="col-6 content-padding" data-aos="fade-left">
@@ -377,17 +445,51 @@ if ($res_art) {
         </div>
     </section>
 
-    <section class="newsletter">
-        <div class="container text-center">
-            <h2>Join Our Art Circle</h2>
-            <p>Subscribe for exclusive previews and invitations.</p>
-            <form class="newsletter-form">
-                <input type="email" placeholder="Your email address">
-                <button type="button">Subscribe</button>
-            </form>
+    <section class="section-padding bg-light" id="contact-form">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h4 class="section-tag">Get In Touch</h4>
+                <h2 class="section-title">Send Us an Inquiry</h2>
+            </div>
+            
+            <div class="row" style="align-items: stretch;">
+                <div class="col-6">
+                    <div style="background: var(--white); padding: 40px; border-radius: var(--radius); box-shadow: var(--shadow-soft); height: 100%;">
+                        <form id="inquiryForm" action="inquire.php" method="POST">
+                            <div class="form-group">
+                                <label>Email Address</label>
+                                <input type="email" name="email" required placeholder="name@example.com">
+                            </div>
+                            <div class="form-group">
+                                <label>Mobile Number</label>
+                                <input type="text" name="mobile" required placeholder="+63 9...">
+                            </div>
+                            <div class="form-group">
+                                <label>Message</label>
+                                <textarea name="message" rows="5" required placeholder="Tell us about your needs..."></textarea>
+                            </div>
+                            <button type="submit" class="btn-full" style="margin-top: 20px;">Send Message</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-6">
+                    <div style="height: 100%; min-height: 450px; width: 100%; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-soft);">
+                        <iframe 
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d123284.2676442322!2d120.47827287966964!3d15.076329599302727!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3396f09b763681bd%3A0x486472755033992!2sPorac%2C%20Pampanga!5e0!3m2!1sen!2sph!4v1684426348232!5m2!1sen!2sph" 
+                            width="100%" 
+                            height="100%" 
+                            style="border:0;" 
+                            allowfullscreen="" 
+                            loading="lazy" 
+                            referrerpolicy="no-referrer-when-downgrade">
+                        </iframe>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </section>
-
     <footer>
         <div class="container">
             <div class="footer-grid">
@@ -479,7 +581,7 @@ if ($res_art) {
             <button class="modal-close">&times;</button>
             <h3>Reserve Artwork</h3>
             <p>We will hold this piece for 48 hours.</p>
-            <form action="submit_reservation.php" method="POST">
+            <form action="submit_booking.php" method="POST">
                 <input type="hidden" id="res_art_id" name="artwork_id">
                 <div class="form-group">
                     <label>Selected Artwork</label>
@@ -561,6 +663,130 @@ if ($res_art) {
             const navbar = document.querySelector('.navbar');
             if(window.scrollY > 50) navbar.classList.add('scrolled');
             else navbar.classList.remove('scrolled');
+        });
+
+        // ============================================
+        //  USER DROPDOWN & NOTIFICATION LOGIC
+        // ============================================
+        document.addEventListener('DOMContentLoaded', () => {
+            const notifBtn = document.getElementById('notifBtn');
+            const notifDropdown = document.getElementById('notifDropdown');
+            const notifBadge = document.getElementById('notifBadge');
+            const notifList = document.getElementById('notifList');
+            const markAllReadBtn = document.getElementById('markAllRead');
+            const userDropdown = document.querySelector('.user-dropdown');
+            const userGreeting = document.querySelector('.user-greeting');
+
+            // --- USER DROPDOWN TOGGLE (Fixed) ---
+            if (userDropdown && userGreeting) {
+                userGreeting.addEventListener('click', (e) => {
+                    e.stopPropagation(); // Prevent closing immediately
+                    userDropdown.classList.toggle('active');
+                    // Close notification if open
+                    if (notifDropdown) notifDropdown.classList.remove('active');
+                });
+
+                // Prevent closing when clicking inside content
+                const userContent = userDropdown.querySelector('.dropdown-content');
+                if (userContent) {
+                    userContent.addEventListener('click', (e) => e.stopPropagation());
+                }
+            }
+
+            // --- NOTIFICATION BELL LOGIC ---
+            if (notifBtn) {
+                // 1. Toggle Dropdown
+                notifBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    notifDropdown.classList.toggle('active');
+                    // Close user dropdown if open
+                    if (userDropdown) userDropdown.classList.remove('active');
+                });
+
+                // 2. Fetch Notifications
+                function fetchNotifications() {
+                    fetch('fetch_notifications.php')
+                        .then(res => res.json())
+                        .then(data => {
+                            if (data.status === 'success') {
+                                if (data.unread_count > 0) {
+                                    notifBadge.innerText = data.unread_count;
+                                    notifBadge.style.display = 'block';
+                                } else {
+                                    notifBadge.style.display = 'none';
+                                }
+
+                                notifList.innerHTML = '';
+                                if (data.notifications.length === 0) {
+                                    notifList.innerHTML = '<li class="no-notif">No new notifications</li>';
+                                } else {
+                                    data.notifications.forEach(notif => {
+                                        const item = document.createElement('li');
+                                        item.className = `notif-item ${notif.is_read == 0 ? 'unread' : ''}`;
+                                        item.innerHTML = `
+                                            <div class="notif-msg">${notif.message}</div>
+                                            <div class="notif-time">${notif.created_at}</div>
+                                        `;
+                                        item.addEventListener('click', () => markAsRead(notif.id));
+                                        notifList.appendChild(item);
+                                    });
+                                }
+                            }
+                        })
+                        .catch(err => console.error('Error fetching notifications:', err));
+                }
+
+                function markAsRead(id) {
+                    const formData = new FormData();
+                    formData.append('id', id);
+                    fetch('mark_as_read.php', { method: 'POST', body: formData })
+                        .then(() => fetchNotifications()); 
+                }
+
+                if (markAllReadBtn) {
+                    markAllReadBtn.addEventListener('click', () => {
+                        fetch('mark_all_as_read.php', { method: 'POST' })
+                            .then(() => fetchNotifications());
+                    });
+                }
+
+                // Initial Load & Poll
+                fetchNotifications();
+                setInterval(fetchNotifications, 30000);
+            }
+
+            // --- INQUIRY FORM SUBMISSION (AJAX) ---
+            const inquiryForm = document.getElementById('inquiryForm');
+            if(inquiryForm) {
+                inquiryForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const formData = new FormData(inquiryForm);
+                    fetch('inquire.php', { method: 'POST', body: formData })
+                    .then(res => res.text())
+                    .then(data => {
+                        if(data.trim() === 'success') {
+                            alert('Message sent successfully!');
+                            inquiryForm.reset();
+                        } else {
+                            alert('Message sent!');
+                            inquiryForm.reset();
+                        }
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        alert('An error occurred.');
+                    });
+                });
+            }
+
+            // --- GLOBAL CLICK HANDLER (Closes both) ---
+            window.addEventListener('click', () => {
+                if (notifDropdown) notifDropdown.classList.remove('active');
+                if (userDropdown) userDropdown.classList.remove('active');
+            });
+            
+            // Prevent dropdowns from closing when clicking inside them
+            if (notifDropdown) notifDropdown.addEventListener('click', (e) => e.stopPropagation());
         });
     </script>
 </body>
